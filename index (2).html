@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sky Voice | سکای ڤۆیس</title>
+    <meta name="description" content="لێرە هەموو فیلم و دراما و ئەنیمییەک بە زمانی شیرینی کوردی">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <header>
+        <div class="logo-container" onclick="goHome()">
+            <img src="logo.png" alt="Sky Voice Logo" class="site-logo">
+            <div class="site-titles">
+                <h1>Sky Voice</h1>
+                <p>لێرە هەموو فیلم و دراما و ئەنیمییەک بە زمانی شیرینی کوردی</p>
+            </div>
+        </div>
+        
+        <nav>
+            <button class="filter-btn active" onclick="filterContent('all', this)">هەمووی</button>
+            <button class="filter-btn" onclick="filterContent('movie', this)">فیلم</button>
+            <button class="filter-btn" onclick="filterContent('drama', this)">دراما</button>
+            <button class="filter-btn" onclick="filterContent('anime', this)">ئەنیمی</button>
+        </nav>
+        <input type="text" id="searchInput" onkeyup="searchContent()" placeholder="گەڕان بۆ ناوی فیلم یان زنجیرە...">
+    </header>
+
+    <main id="homeView">
+        <div id="contentGrid" class="grid-container"></div>
+    </main>
+
+    <section id="detailView" class="hidden">
+        <button class="back-btn" onclick="goHome()">&#8594; گەڕانەوە بۆ سەرەتا</button>
+        
+        <div class="detail-header">
+            <img id="detailCover" src="" alt="Cover">
+            <div class="detail-info">
+                <span id="detailBadge" class="badge"></span>
+                <h2 id="detailTitle"></h2>
+                <p id="detailDescription"></p>
+            </div>
+        </div>
+
+        <div id="episodesSection" class="episodes-box hidden">
+            <h3>ئەڵقەکان:</h3>
+            <div id="episodesList" class="episodes-grid"></div>
+        </div>
+
+        <div class="servers-box">
+            <h3>سێرڤەر هەڵبژێرە:</h3>
+            <div id="serversList" class="servers-grid"></div>
+        </div>
+
+        <div class="video-container">
+            <iframe id="videoPlayer" src="" frameborder="0" allowfullscreen></iframe>
+        </div>
+    </section>
+
+    <footer>
+        <p>هەموو مافەکان پارێزراوە بۆ Sky Voice &copy; 2026</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
