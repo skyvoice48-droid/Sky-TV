@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بەڕێوەبردنی Sky Voice</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #050508; --card: #111018; --purple: #9d4edd; --silver: #e0e1dd; --red: #ef4444; --green: #22c55e; }
+        * { box-sizing: border-box; font-family: 'Noto Kufi Arabic', sans-serif; }
+        body { background: var(--bg); color: var(--silver); padding: 20px; max-width: 700px; margin: auto; }
+        h1, h2, h3 { color: var(--purple); text-align: center; }
+        .box { background: var(--card); padding: 20px; border-radius: 12px; border: 1px solid #2b2638; margin-bottom: 20px; }
+        label { display: block; margin: 10px 0 5px; font-weight: bold; }
+        input, select, textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #443c5c; background: #09080d; color: white; }
+        button { background: var(--purple); color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 15px; font-size: 1rem; }
+        button:hover { opacity: 0.9; }
+        .btn-danger { background: var(--red); }
+        .btn-success { background: var(--green); }
+        .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+        .tab-btn { background: #1b1826; margin-top: 0; flex: 1; min-width: 120px; font-size: 0.9rem; padding: 10px; }
+        .tab-btn.active { background: var(--purple); }
+        .hidden { display: none !important; }
+        .status { text-align: center; margin-top: 15px; font-weight: bold; }
+        .role-badge { display: flex; justify-content: space-between; align-items: center; background: #1b1826; padding: 10px 15px; border-radius: 8px; margin-bottom: 15px; border: 1px solid var(--purple); }
+        .role-badge button { width: auto; margin: 0; padding: 5px 12px; font-size: 0.8rem; background: var(--red); }
+        .item-row { display: flex; justify-content: space-between; align-items: center; background: #09080d; padding: 10px; border-radius: 8px; margin-top: 8px; border: 1px solid #2b2638; }
+        .item-row button { width: auto; margin: 0; padding: 5px 12px; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+
+    <h1>پانێڵی ئەدمینی Sky Voice</h1>
+
+    <div id="loginBox" class="box">
+        <h2>چوونەژوورەوە</h2>
+        <label>ئیمەیڵ:</label>
+        <input type="email" id="loginEmail" placeholder="example@gmail.com">
+        <label>پاسۆرد:</label>
+        <input type="password" id="loginPass" placeholder="پاسۆردەکەت بنووسە...">
+        <button onclick="login()">چوونەژوورەوە</button>
+    </div>
+
+    <div id="adminPanel" class="hidden">
+        <div class="role-badge">
+            <span id="roleDisplay"></span>
+            <button onclick="logout()">چوونەدەرەوە</button>
+        </div>
+
+        <div id="tokenSetupBox" class="box hidden" style="border-color: #eab308;">
+            <h3 style="color: #eab308;">ڕێکخستنی یەکەم جار</h3>
+            <p style="font-size: 0.9rem; margin-bottom: 10px;">تکایە کلیلی GitHub (ghp_...) لێرە دابنێ تا پانێڵەکە ببەسترێتەوە بە سایتەکەتەوە (تەنها یەک جار دەیکەیت):</p>
+            <input type="password" id="ghTokenInput" placeholder="ghp_xxxxxxxxxxxx">
+            <button class="btn-success" onclick="saveToken()">پاشەکەوتکردنی کلیل</button>
+        </div>
+
+        <div class="tabs">
+            <button id="tabNew" class="tab-btn" onclick="switchTab('new', this)">+ بەرهەمی نوێ</button>
+            <button id="tabAddEp" class="tab-btn active" onclick="switchTab('addEp', this)">+ زیادکردنی ئەڵقە</button>
+            <button id="tabDelEp" class="tab-btn" onclick="switchTab('delEp', this)">سڕینەوەی ئەڵقە</button>
+            <button id="tabDelSeries" class="tab-btn" onclick="switchTab('delSeries', this)">سڕینەوەی بەرهەم</button>
+            <button id="tabAdmins" class="tab-btn" onclick="switchTab('admins', this)">ئەدمینەکان</button>
+        </div>
+
+        <div id="newSection" class="box hidden">
+            <h2>زیادکردنی فیلم یان زنجیرەی نوێ</h2>
+            <label>جۆر:</label>
+            <select id="itemType" onchange="toggleEpName()">
+                <option value="movie">فیلم</option>
+                <option value="drama">دراما</option>
+                <option value="anime">ئەنیمی</option>
+            </select>
+            <label>ناوی فیلم یان زنجیرەکە:</label>
+            <input type="text" id="itemTitle" placeholder="بۆ نموونە: هاوسەرگیریی دووەمی شاژن">
+            <label>لینکی وێنەی پۆستەر (Cover):</label>
+            <input type="text" id="itemCover" placeholder="https://i.ibb.co/...">
+            <label>چیرۆک (Description):</label>
+            <textarea id="itemDesc" rows="4" placeholder="چیرۆکەکە لێرە بنووسە..."></textarea>
+            <div id="firstEpBox" class="hidden">
+                <label>ناوی ئەڵقەی یەکەم:</label>
+                <input type="text" id="firstEpName" value="ئەڵقەی ١">
+            </div>
+            <label>سێرڤەرەکان:</label>
+            <input type="text" id="s_ok" placeholder="لینکی OK.ru (videoembed)" style="margin-bottom:8px;">
+            <input type="text" id="s_vidmoly" placeholder="لینکی Vidmoly" style="margin-bottom:8px;">
+            <input type="text" id="s_sendvid" placeholder="لینکی Sendvid" style="margin-bottom:8px;">
+            <input type="text" id="s_streamsb" placeholder="لینکی StreamSB" style="margin-bottom:8px;">
+            <input type="text" id="s_ronemo" placeholder="لینکی Ronemo">
+            <button onclick="publishNew()">بڵاوکردنەوە لە سایتەکە</button>
+        </div>
+
+        <div id="addEpSection" class="box">
+            <h2>زیادکردنی ئەڵقە بۆ دراما یان ئەنیمی</h2>
+            <label>زنجیرەکە هەڵبژێرە:</label>
+            <select id="seriesSelectAdd"></select>
+            <label>ناو یان ژمارەی ئەڵقە:</label>
+            <input type="text" id="newEpName" placeholder="بۆ نموونە: ئەڵقەی ٢">
+            <label>سێرڤەرەکان:</label>
+            <input type="text" id="ep_ok" placeholder="لینکی OK.ru (videoembed)" style="margin-bottom:8px;">
+            <input type="text" id="ep_vidmoly" placeholder="لینکی Vidmoly" style="margin-bottom:8px;">
+            <input type="text" id="ep_sendvid" placeholder="لینکی Sendvid" style="margin-bottom:8px;">
+            <input type="text" id="ep_streamsb" placeholder="لینکی StreamSB" style="margin-bottom:8px;">
+            <input type="text" id="ep_ronemo" placeholder="لینکی Ronemo">
+            <button onclick="publishEpisode()">زیادکردنی ئەڵقەکە</button>
+        </div>
+
+        <div id="delEpSection" class="box hidden">
+            <h2>سڕینەوەی ئەڵقەیەک</h2>
+            <label>زنجیرەکە هەڵبژێرە:</label>
+            <select id="seriesSelectDel" onchange="renderEpisodesToDelete()"></select>
+            <div id="episodesDeleteList" style="margin-top:15px;"></div>
+        </div>
+
+        <div id="delSeriesSection" class="box hidden">
+            <h2>سڕینەوەی فیلم یان زنجیرە بە تەواوی</h2>
+            <label>بەرهەمەکە هەڵبژێرە:</label>
+            <select id="allItemsSelect"></select>
+            <button class="btn-danger" onclick="deleteEntireItem()">سڕینەوەی یەکجارەکی</button>
+        </div>
+
+        <div id="adminsSection" class="box hidden">
+            <h2>زیادکردنی ئەدمینی ئەڵقەکان</h2>
+            <label>ئیمەیڵی ئەدمینی نوێ:</label>
+            <input type="email" id="newAdminEmail" placeholder="friend@gmail.com">
+            <label>پاسۆردی ئەدمینی نوێ:</label>
+            <input type="text" id="newAdminPass" placeholder="پاسۆردێکی بۆ دابنێ...">
+            <button class="btn-success" onclick="addEpAdmin()">+ زیادکردنی ئەدمین</button>
+            <h3 style="margin-top:20px;">لیستی ئەدمینەکان:</h3>
+            <div id="adminsList"></div>
+        </div>
+    </div>
+
+    <div id="statusMsg" class="status"></div>
+
+    <script>
+        const BOSS_EMAIL = "admin@skyvoice.com";
+        const BOSS_PASS = "Sky2027";
+
+        const OWNER = "skyvoice48-droid";
+        const REPO = "Sky-TV";
+        const PATH = "script.js";
+        let currentData = [];
+        let fileSha = "";
+        let footerCode = "";
+        let userRole = "";
+
+        let epAdmins = JSON.parse(localStorage.getItem("sky_ep_admins") || '[{"email":"ep@skyvoice.com","pass":"123456"}]');
+
+        function login() {
+            const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+            const pass = document.getElementById("loginPass").value.trim();
+
+            if (email === BOSS_EMAIL.toLowerCase() && pass === BOSS_PASS) {
+                userRole = "boss";
+                document.getElementById("roleDisplay").innerText = "سەرۆک ئەدمین (" + email + ")";
+            } else {
+                const found = epAdmins.find(a => a.email.toLowerCase() === email && a.pass === pass);
+                if (found) {
+                    userRole = "ep_admin";
+                    document.getElementById("roleDisplay").innerText = "ئەدمینی ئەڵقەکان (" + email + ")";
+                    document.getElementById("tabNew").classList.add("hidden");
+                    document.getElementById("tabDelSeries").classList.add("hidden");
+                    document.getElementById("tabAdmins").classList.add("hidden");
+                } else {
+                    return alert("ئیمەیڵ یان پاسۆردەکە هەڵەیە!");
+                }
+            }
+
+            document.getElementById("loginBox").classList.add("hidden");
+            document.getElementById("adminPanel").classList.remove("hidden");
+
+            const savedToken = localStorage.getItem("sky_gh_token");
+            if (!savedToken) {
+                document.getElementById("tokenSetupBox").classList.remove("hidden");
+            } else {
+                loadData();
+            }
+            renderAdminsList();
+        }
+
+        function logout() {
+            location.reload();
+        }
+
+        function saveToken() {
+            const t = document.getElementById("ghTokenInput").value.trim();
+            if (!t.startsWith("ghp_")) return alert("تکایە کلیلە دروستەکە بنووسە کە بە ghp_ دەست پێدەکات.");
+            localStorage.setItem("sky_gh_token", t);
+            document.getElementById("tokenSetupBox").classList.add("hidden");
+            loadData();
+        }
+
+        function addEpAdmin() {
+            const email = document.getElementById("newAdminEmail").value.trim();
+            const pass = document.getElementById("newAdminPass").value.trim();
+            if (!email || !pass) return alert("تکایە ئیمەیڵ و پاسۆرد بنووسە.");
+            epAdmins.push({ email, pass });
+            localStorage.setItem("sky_ep_admins", JSON.stringify(epAdmins));
+            document.getElementById("newAdminEmail").value = "";
+            document.getElementById("newAdminPass").value = "";
+            renderAdminsList();
+            alert("ئەدمینەکە بە سەرکەوتوویی زیادکرا!");
+        }
+
+        function renderAdminsList() {
+            const list = document.getElementById("adminsList");
+            if (!list) return;
+            list.innerHTML = "";
+            epAdmins.forEach((adm, idx) => {
+                const div = document.createElement("div");
+                div.className = "item-row";
+                div.innerHTML = `<span>${adm.email} (پاسۆرد: ${adm.pass})</span>`;
+                const btn = document.createElement("button");
+                btn.className = "btn-danger";
+                btn.innerText = "لابردن";
+                btn.onclick = () => {
+                    epAdmins.splice(idx, 1);
+                    localStorage.setItem("sky_ep_admins", JSON.stringify(epAdmins));
+                    renderAdminsList();
+                };
+                div.appendChild(btn);
+                list.appendChild(div);
+            });
+        }
+
+        function switchTab(tab, btn) {
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            document.getElementById("newSection").classList.toggle("hidden", tab !== "new");
+            document.getElementById("addEpSection").classList.toggle("hidden", tab !== "addEp");
+            document.getElementById("delEpSection").classList.toggle("hidden", tab !== "delEp");
+            document.getElementById("delSeriesSection").classList.toggle("hidden", tab !== "delSeries");
+            document.getElementById("adminsSection").classList.toggle("hidden", tab !== "admins");
+            if (tab === "delEp") renderEpisodesToDelete();
+        }
+
+        function toggleEpName() {
+            const type = document.getElementById("itemType").value;
+            document.getElementById("firstEpBox").classList.toggle("hidden", type === "movie");
+        }
+
+        function getServers(prefix) {
+            const servers = {};
+            const ok = document.getElementById(prefix + "_ok").value.trim();
+            const vid = document.getElementById(prefix + "_vidmoly").value.trim();
+            const snd = document.getElementById(prefix + "_sendvid").value.trim();
+            const sb = document.getElementById(prefix + "_streamsb").value.trim();
+            const ron = document.getElementById(prefix + "_ronemo").value.trim();
+            if (ok) servers["OK.ru"] = ok;
+            if (vid) servers["Vidmoly"] = vid;
+            if (snd) servers["Sendvid"] = snd;
+            if (sb) servers["StreamSB"] = sb;
+            if (ron) servers["Ronemo"] = ron;
+            return servers;
+        }
+
+        async function loadData() {
+            const token = localStorage.getItem("sky_gh_token");
+            const status = document.getElementById("statusMsg");
+            status.innerText = "چاوەڕێ بکە، زانیارییەکان دەهێنرێن...";
+            try {
+                const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`, {
+                    headers: { "Authorization": `token ${token}` }
+                });
+                const json = await res.json();
+                fileSha = json.sha;
+                const decoded = decodeURIComponent(escape(atob(json.content.replace(/
+/g, ""))));
+                const splitPoint = decoded.indexOf("const contentGrid");
+                const dataPart = decoded.substring(0, splitPoint);
+                footerCode = decoded.substring(splitPoint);
+                const arrayText = dataPart.replace("const mediaData =", "").trim().replace(/;$/, "");
+                currentData = eval("(" + arrayText + ")");
+
+                const selAdd = document.getElementById("seriesSelectAdd");
+                const selDel = document.getElementById("seriesSelectDel");
+                const selAll = document.getElementById("allItemsSelect");
+                selAdd.innerHTML = ""; selDel.innerHTML = ""; selAll.innerHTML = "";
+
+                currentData.forEach(item => {
+                    const optAll = document.createElement("option");
+                    optAll.value = item.id;
+                    optAll.innerText = `${item.title} (${item.typeName})`;
+                    selAll.appendChild(optAll);
+
+                    if (item.type !== "movie") {
+                        const opt1 = document.createElement("option");
+                        opt1.value = item.id;
+                        opt1.innerText = `${item.title} (${item.typeName})`;
+                        selAdd.appendChild(opt1);
+                        selDel.appendChild(opt1.cloneNode(true));
+                    }
+                });
+
+                renderEpisodesToDelete();
+                status.innerText = "ئامادەیە!";
+                status.style.color = "#4ade80";
+            } catch (e) {
+                status.innerText = "هەڵە لە کلیلەکەدا هەیە! دووبارە پشکنینی بۆ بکە.";
+                status.style.color = "#f87171";
+                document.getElementById("tokenSetupBox").classList.remove("hidden");
+            }
+        }
+
+        async function saveToGitHub(msg) {
+            const token = localStorage.getItem("sky_gh_token");
+            const status = document.getElementById("statusMsg");
+            status.innerText = "خەریکە پاشەکەوت دەکرێت...";
+            const newContent = "const mediaData = " + JSON.stringify(currentData, null, 4) + ";
+
+" + footerCode;
+            const encoded = btoa(unescape(encodeURIComponent(newContent)));
+
+            const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`, {
+                method: "PUT",
+                headers: { "Authorization": `token ${token}`, "Content-Type": "application/json" },
+                body: JSON.stringify({ message: msg, content: encoded, sha: fileSha })
+            });
+
+            if (res.ok) {
+                status.innerText = "بە سەرکەوتوویی بڵاوکرایەوە! دوای ٣٠ چرکە لە سایتەکە دەردەکەوێت.";
+                status.style.color = "#4ade80";
+                loadData();
+            } else {
+                status.innerText = "کێشەیەک لە بڵاوکردنەوەدا ڕوویدا.";
+                status.style.color = "#f87171";
+            }
+        }
+
+        function publishNew() {
+            if (userRole !== "boss") return;
+            const type = document.getElementById("itemType").value;
+            const typeNames = { movie: "فیلم", drama: "دراما", anime: "ئەنیمی" };
+            const title = document.getElementById("itemTitle").value.trim();
+            const cover = document.getElementById("itemCover").value.trim();
+            const desc = document.getElementById("itemDesc").value.trim();
+            const servers = getServers("s");
+            if (!title || !cover || Object.keys(servers).length === 0) return alert("تکایە ناو، وێنەی کەڤەر، و سێرڤەرێک دابنێ.");
+
+            const newItem = { id: Date.now(), type, typeName: typeNames[type], title, cover, description: desc };
+            if (type === "movie") newItem.servers = servers;
+            else newItem.episodes = [{ epNumber: document.getElementById("firstEpName").value.trim() || "ئەڵقەی ١", servers }];
+
+            currentData.unshift(newItem);
+            saveToGitHub("Add new item");
+        }
+
+        function publishEpisode() {
+            const seriesId = Number(document.getElementById("seriesSelectAdd").value);
+            const epName = document.getElementById("newEpName").value.trim();
+            const servers = getServers("ep");
+            if (!seriesId || !epName || Object.keys(servers).length === 0) return alert("تکایە هەموو خانەکان پڕبکەرەوە.");
+            const series = currentData.find(i => i.id === seriesId);
+            if (series) {
+                series.episodes.push({ epNumber: epName, servers });
+                saveToGitHub("Add episode");
+            }
+        }
+
+        function renderEpisodesToDelete() {
+            const seriesId = Number(document.getElementById("seriesSelectDel").value);
+            const list = document.getElementById("episodesDeleteList");
+            list.innerHTML = "";
+            const series = currentData.find(i => i.id === seriesId);
+            if (!series || !series.episodes) return;
+            series.episodes.forEach((ep, index) => {
+                const div = document.createElement("div");
+                div.className = "item-row";
+                div.innerHTML = `<span>${ep.epNumber}</span>`;
+                const delBtn = document.createElement("button");
+                delBtn.className = "btn-danger";
+                delBtn.innerText = "سڕینەوە";
+                delBtn.onclick = () => {
+                    if (confirm(`دڵنیایت لە سڕینەوەی (${ep.epNumber})؟`)) {
+                        series.episodes.splice(index, 1);
+                        saveToGitHub("Delete episode");
+                    }
+                };
+                div.appendChild(delBtn);
+                list.appendChild(div);
+            });
+        }
+
+        function deleteEntireItem() {
+            if (userRole !== "boss") return;
+            const itemId = Number(document.getElementById("allItemsSelect").value);
+            const index = currentData.findIndex(i => i.id === itemId);
+            if (index !== -1 && confirm("دڵنیایت لە سڕینەوەی ئەم بەرهەمە بە تەواوی؟")) {
+                currentData.splice(index, 1);
+                saveToGitHub("Delete item");
+            }
+        }
+    </script>
+</body>
+</html>
