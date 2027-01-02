@@ -13,6 +13,13 @@ const mediaData = [
                     "OK.ru": "https://ok.ru/videoembed/17208423680621",
                     "Vidmoly": "https://vidmoly.org/embed-cc8m283ni4gp.html"
                 }
+            },
+            {
+                "epNumber": "ئەلقەی:۲",
+                "servers": {
+                    "OK.ru": "https://ok.ru/video/17227050257005",
+                    "Vidmoly": "https://vidmoly.org/embed-4wovszn7r558.html"
+                }
             }
         ]
     }
